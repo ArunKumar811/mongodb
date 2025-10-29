@@ -4,14 +4,13 @@ import axios from "axios";
 const App = () => {
   const [users, setUsers] = useState([]);
   const [newUser, setNewUser] = useState({ name: "", email: "", age: "" });
-  const [userBtn, setUserBtn] = useState("Add user");
+  const [userBtn, setUserBtn] = useState("Add Contact");
   const [userVariant, setUserVariant] = useState({ bool: true, id: "" });
-  //  API URI's
+
   const BASE_URL = "http://localhost:3000/api";
   const getUsers = `${BASE_URL}/users`;
   const postUser = `${BASE_URL}/addUser`;
 
-  // fetch data function
   const fetchUsers = async () => {
     try {
       const response = await axios.get(getUsers);
@@ -21,26 +20,20 @@ const App = () => {
     }
   };
 
-  // call fetched data
   useEffect(() => {
     fetchUsers();
   }, []);
 
-  // add user in database
   const handleAddUser = async (e) => {
     e.preventDefault();
-    // check user update or add
     if (userVariant.bool) {
       try {
         const emailExists = users.some((user) => user.email === newUser.email);
-        // check exist email
         if (emailExists) {
           alert("Email already exists. Please use a different email.");
-        }
-        // add a new user
-        else if (newUser.name && newUser.email && newUser.age) {
+        } else if (newUser.name && newUser.email && newUser.age) {
           const response = await axios.post(postUser, newUser);
-          setUsers([response.data,...users]);
+          setUsers([response.data, ...users]);
           setNewUser({ name: "", email: "", age: "" });
         } else {
           alert("Please fill in all fields");
@@ -48,13 +41,9 @@ const App = () => {
       } catch (error) {
         console.error("Error adding user:", error);
       }
-      setUserBtn("Add user");
-    }
-
-    // user already added so update user 
-    else {
+      setUserBtn("Add Contact");
+    } else {
       const getUser = `${BASE_URL}/users/${userVariant.id.toString()}`;
-
       try {
         await axios.put(getUser, newUser);
         fetchUsers();
@@ -66,18 +55,13 @@ const App = () => {
     }
   };
 
-  //  input change function
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNewUser((prevUser) => ({ ...prevUser, [name]: value }));
   };
 
-  // delete user from database
   const handleDeleteUser = async (id) => {
-    // get specific user through ID
     const getUser = `${BASE_URL}/users/${id}`;
-
-    // Delete user after match id form document id
     try {
       await axios.delete(getUser);
       fetchUsers();
@@ -86,98 +70,88 @@ const App = () => {
     }
   };
 
-  // update user
   const handleUpdateUser = (id) => {
-    // get specific user through ID
     const findUser = users.find((user) => user._id === id);
-
-    // Delete user after match id form document id
-    setNewUser({
-      name: findUser.name,
-      email: findUser.email,
-      age: findUser.age,
-    });
-    setUserBtn("Update user");
+    setNewUser({ name: findUser.name, email: findUser.email, age: findUser.age });
+    setUserBtn("Update Contact");
     setUserVariant({ bool: false, id });
   };
 
   return (
-    <div>
-      <div className="container">
-        <h1>MERN Stack Project (CRUD) - Hayyan shaikh</h1>
-        <form onSubmit={handleAddUser}>
+    <div style={{ fontFamily: "Arial, sans-serif", padding: "20px", backgroundColor: "#f0f4f8" }}>
+      <div style={{ marginBottom: "30px", backgroundColor: "#4caf50", color: "#fff", padding: "20px", borderRadius: "10px" }}>
+        <h1>Contact Manager App</h1>
+        <form onSubmit={handleAddUser} style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
           <input
             type="text"
-            placeholder="Enter the name"
+            placeholder="Name"
             autoComplete="off"
             name="name"
             value={newUser.name}
             onChange={handleInputChange}
+            style={{ padding: "5px", flex: 1, borderRadius: "5px", border: "1px solid #ccc" }}
           />
           <input
-            type="eamil"
-            placeholder="Enter the email"
+            type="email"
+            placeholder="Email"
             autoComplete="off"
             name="email"
             value={newUser.email}
             onChange={handleInputChange}
+            style={{ padding: "5px", flex: 1, borderRadius: "5px", border: "1px solid #ccc" }}
           />
           <input
             type="number"
-            placeholder="Enter the age"
+            placeholder="Age"
             autoComplete="off"
             name="age"
             value={newUser.age}
             onChange={handleInputChange}
+            style={{ padding: "5px", width: "80px", borderRadius: "5px", border: "1px solid #ccc" }}
           />
-          <button>{userBtn}</button>
+          <button type="submit" style={{ padding: "5px 15px", backgroundColor: "#2196f3", color: "#fff", border: "none", borderRadius: "5px" }}>
+            {userBtn}
+          </button>
         </form>
       </div>
-      <div className="container">
-        <header className="header">
-          <h3>Manage Users</h3>
-        </header>
-        <div className="table-container">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Age</th>
-                <th>Actions</th>
+
+      <div style={{ backgroundColor: "#fff", padding: "20px", borderRadius: "10px" }}>
+        <h3 style={{ color: "#333" }}>Manage Contacts</h3>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ backgroundColor: "#2196f3", color: "#fff" }}>
+              <th style={{ padding: "10px", border: "1px solid #ddd" }}>#</th>
+              <th style={{ padding: "10px", border: "1px solid #ddd" }}>Name</th>
+              <th style={{ padding: "10px", border: "1px solid #ddd" }}>Email</th>
+              <th style={{ padding: "10px", border: "1px solid #ddd" }}>Age</th>
+              <th style={{ padding: "10px", border: "1px solid #ddd" }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user, key) => (
+              <tr key={key} style={{ borderBottom: "1px solid #ddd" }}>
+                <td style={{ padding: "10px" }}>{user._id}</td>
+                <td style={{ padding: "10px" }}>{user.name}</td>
+                <td style={{ padding: "10px" }}>{user.email}</td>
+                <td style={{ padding: "10px" }}>{user.age} Years</td>
+                <td style={{ padding: "10px" }}>
+                  <button
+                    style={{ marginRight: "5px", padding: "5px 10px", backgroundColor: "#ffc107", border: "none", borderRadius: "5px", color: "#fff" }}
+                    onClick={() => handleUpdateUser(user._id)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    style={{ padding: "5px 10px", backgroundColor: "#f44336", border: "none", borderRadius: "5px", color: "#fff" }}
+                    onClick={() => handleDeleteUser(user._id)}
+                  >
+                    Delete
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {/* render all user data using .map() */}
-              {users &&
-                users.map((user, key) => (
-                  <tr key={key}>
-                    <td>{user._id}</td>
-                    <td>{user.name}</td>
-                    <td>{user.email}</td>
-                    <td>{user.age} Year's</td>
-                    <td>
-                      {/* specific user update button */}
-                      <button
-                        className="edit_btn action-btn"
-                        onClick={() => handleUpdateUser(user._id)}
-                      >
-                        Edit
-                      </button>
-                      {/* specific user delete button */}
-                      <button
-                        className="delete_btn action-btn"
-                        onClick={() => handleDeleteUser(user._id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
